@@ -73,13 +73,13 @@ The solution follows a **serverless, event-driven architecture** on AWS:
 
 Follow these steps to recreate the project:
 
-### 1. Create S3 Buckets
+### 1.Create S3 Buckets
 - Create two buckets: one for uploads and one for processed images.
 - Enable static website hosting on a third bucket for the frontend.
 - ![S3 Buckets](./screenshots/s3/s3-buckets.png)
 - ![S3 Static Hosting](./screenshots/s3/s3-hosting.png)
 
-### 2. Create the Image Processor Lambda
+### 2.Create the Image Processor Lambda
 - Use Python 3.9 runtime.
 - Add a Lambda Layer containing the Pillow library.
 - Upload the function code (`lambda/image_processor.py`).
@@ -88,33 +88,58 @@ Follow these steps to recreate the project:
 - ![Image Processor Lambda](./screenshots/lambda/image-processor-function.png)
 - ![Image Processor Permissions](./screenshots/iam/image-processor-permissions.png)
 
-### 3. Create DynamoDB Table
+### 3.Create DynamoDB Table
 - Table name: `ImageProcessingMetadata`
 - Partition key: `file_name` (String)
 - ![DynamoDB Table](./screenshots/dynamodb/metadata-table.png)
 - ![DynamoDB Items](./screenshots/dynamodb/table-items.png)
 
-### 4. Create the Presigned URL Lambda
+### 4.Create the Presigned URL Lambda
 - Use Python 3.9 runtime.
 - Upload the function code (`lambda/presigned_url.py`).
 - Attach IAM role with S3 permissions.
 - ![Presigned URL Lambda](./screenshots/lambda/presigned-url-function.png)
 - ![Presigned URL Permissions](./screenshots/iam/presigned-url-permissions.png)
 
-### 5. Create API Gateway
+### 5.Create API Gateway
 - Create an HTTP API.
 - Integrate it with the Presigned URL Lambda.
 - Deploy and copy the invoke URL.
 - ![API Gateway Integration](./screenshots/api-gateway/api-integration.png)
 - ![API Gateway Endpoint](./screenshots/api-gateway/api-endpoint.png)
 
-### 6. Deploy the Frontend
+### 6.Deploy the Frontend
 - Upload `frontend/index.html` to the static hosting bucket.
 - Update the JavaScript with your API Gateway URL.
 - Access the application via the S3 website endpoint.
 
-### 7. Monitoring with CloudWatch
+### 7.Monitoring with CloudWatch
 - Lambda execution logs are stored in CloudWatch.
 - Useful for debugging upload events and image processing.
 - ![Image Processor Logs](./screenshots/cloudwatch/image-processor-logs.png)
 - ![Presigned URL Logs](./screenshots/cloudwatch/presigned-url-logs.png)
+
+## 5. Demo
+
+The application is deployed and accessible through the following link:
+
+👉 **Live URL:** [http://manara-frontend.s3-website.eu-west-3.amazonaws.com](http://manara-frontend.s3-website.eu-west-3.amazonaws.com)
+
+### Example Run
+1. Open the web interface.  
+   ![Frontend Upload Page](./frontend/website-page.png)  
+
+2. Select an image and click **Upload**.  
+3. Wait a few seconds while the image is processed.  
+4. A link to the processed (black & white) image appears.  
+   ![Frontend Processed Page](./frontend/website-page-processed.png)  
+
+### Video Demo
+🎥 [Watch the video demo here](./demo/demo-video.webm)  
+
+## Future Improvements
+
+- Add **authentication with Amazon Cognito** to restrict uploads to registered users.  
+- Use **AWS Step Functions** to orchestrate multiple processing steps (resize + watermark + grayscale).  
+- Integrate **Amazon CloudFront + HTTPS** for faster and secure global delivery.  
+- Optimize **IAM policies** for least privilege.  
